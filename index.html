@@ -3,546 +3,1667 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mediical-Hope</title>
+  <title>FisioConta Pro — MSN Edition</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --bg: #0b1220;
-      --panel: #111b2e;
-      --panel-2: #17243d;
-      --text: #eef4ff;
-      --muted: #9fb0cc;
-      --accent: #22c55e;
-      --accent-2: #38bdf8;
-      --danger: #ef4444;
-      --border: rgba(255,255,255,0.1);
+      --msn-bg-top: #cbe7f7;
+      --msn-bg-mid: #e8f5fc;
+      --msn-bg-bot: #e6f6ee;
+      --msn-border: #8ec5e3;
+      --msn-border-dark: #4f94bd;
+      --msn-panel: rgba(255, 255, 255, 0.88);
+      --msn-header-a: #68b8e8;
+      --msn-header-b: #2b82bd;
+      --msn-green-a: #9be44b;
+      --msn-green-b: #53a916;
+      --msn-text: #16324a;
+      --msn-muted: #56738a;
+      --msn-accent: #1d74b8;
+      --msn-warn: #e08a1e;
+      --msn-danger: #cf3d4a;
     }
+
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--msn-text);
+      background: linear-gradient(180deg, var(--msn-bg-top) 0%, var(--msn-bg-mid) 52%, var(--msn-bg-bot) 100%);
+      min-height: 100vh;
     }
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
-      padding: 14px 18px;
-      background: var(--panel);
-      border-bottom: 1px solid var(--border);
+
+    .msn-topbar {
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 30;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      background: linear-gradient(180deg, var(--msn-header-a), var(--msn-header-b));
+      color: #fff;
+      border-bottom: 2px solid #1d5d8a;
+      box-shadow: 0 2px 10px rgba(27, 88, 130, 0.25);
     }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand img, .brand .logo-fallback {
-      width: 42px; height: 42px; border-radius: 10px; object-fit: cover;
-      background: var(--accent); color: #06110a; font-weight: 800;
-      display: grid; place-items: center;
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
-    button, input, select, textarea {
-      font: inherit; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--panel-2); color: var(--text); padding: 9px 12px;
+
+    .status-orb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #eaffc4, var(--msn-green-a) 45%, var(--msn-green-b));
+      border: 1.5px solid #fff;
+      box-shadow: 0 0 8px rgba(155, 228, 75, 0.95);
     }
-    button { cursor: pointer; font-weight: 600; }
-    button.primary { background: var(--accent); color: #051109; border: none; }
-    button.secondary { background: var(--accent-2); color: #051018; border: none; }
-    button.danger { background: var(--danger); color: #fff; border: none; }
-    button.active { outline: 2px solid var(--accent-2); }
-    main { max-width: 1120px; margin: 18px auto; padding: 0 16px 48px; }
-    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      letter-spacing: 0.2px;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand small {
+      display: block;
+      font-size: 0.74rem;
+      opacity: 0.92;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .controls label {
+      font-size: 0.78rem;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.38);
+    }
+
+    select, input, textarea {
+      font-family: inherit;
+      font-size: 0.86rem;
+      color: var(--msn-text);
+      background: #fff;
+      border: 1px solid var(--msn-border-dark);
+      border-radius: 6px;
+      padding: 5px 8px;
+    }
+
+    .controls input[type="number"] { width: 78px; }
+
+    .btn {
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #fff;
+      background: linear-gradient(180deg, #74c4f4, #287ec0);
+      border: 1px solid #1b5c8f;
+      border-radius: 8px;
+      padding: 6px 12px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    }
+
+    .btn:hover { filter: brightness(1.05); }
+
+    .btn-green {
+      background: linear-gradient(180deg, var(--msn-green-a), var(--msn-green-b));
+      border-color: #3d7d10;
+      color: #112906;
+    }
+
+    .btn-warn {
+      background: linear-gradient(180deg, #ffbe5c, #d97914);
+      border-color: #9e5307;
+      color: #2b1500;
+    }
+
+    .btn-danger {
+      background: linear-gradient(180deg, #ff7b88, #c22e3c);
+      border-color: #871a24;
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--msn-accent);
+      border: 1px solid var(--msn-border-dark);
+      box-shadow: none;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 10px 16px 0;
+    }
+
+    .tab-btn {
+      cursor: pointer;
+      border: 1px solid var(--msn-border);
+      border-bottom: none;
+      border-radius: 10px 10px 0 0;
+      padding: 8px 14px;
+      font-weight: 600;
+      font-size: 0.84rem;
+      color: var(--msn-text);
+      background: linear-gradient(180deg, #f5fbff, #cfe8f7);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(180deg, #ffffff, #e9f6fe);
+      color: var(--msn-accent);
+      border-color: var(--msn-border-dark);
+      box-shadow: 0 -2px 6px rgba(43, 130, 189, 0.16);
+    }
+
+    .container {
+      padding: 0 16px 28px;
+    }
+
+    .panel {
+      background: var(--msn-panel);
+      border: 1.5px solid var(--msn-border-dark);
+      border-radius: 0 12px 12px 12px;
+      padding: 16px;
+      box-shadow: 0 6px 18px rgba(34, 92, 133, 0.12), inset 0 1px 0 #fff;
+    }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    .grid-kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
     .card {
-      background: var(--panel); border: 1px solid var(--border);
-      border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(235, 247, 255, 0.9));
+      border: 1px solid var(--msn-border);
+      border-radius: 10px;
+      padding: 12px;
+      box-shadow: inset 0 1px 0 #fff;
     }
-    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
-    .muted { color: var(--muted); font-size: 0.9rem; }
-    .badge { padding: 3px 8px; border-radius: 999px; font-size: 0.8rem; background: var(--panel-2); }
-    .media-box img, .media-box video, .media-box iframe {
-      width: 100%; max-height: 240px; border-radius: 10px; border: 1px solid var(--border); background: #000;
+
+    .kpi-title { font-size: 0.78rem; color: var(--msn-muted); font-weight: 600; }
+    .kpi-val { font-size: 1.32rem; font-weight: 700; margin: 4px 0 2px; }
+    .kpi-sub { font-size: 0.76rem; color: var(--msn-muted); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
     }
-    .media-box iframe { height: 220px; }
-    .stack { display: flex; flex-direction: column; gap: 8px; }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .gauge-box { text-align: center; }
+    .gauge-score { font-size: 1.15rem; font-weight: 700; margin-top: -10px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 0.76rem; font-weight: 600; color: var(--msn-muted); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      background: #fff;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #dcecf5;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: linear-gradient(180deg, #d8eefb, #b6dcf2);
+      color: #133956;
+      font-weight: 700;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .b-ok { background: #e8fad4; color: #2d6a08; border-color: #8fd147; }
+    .b-warn { background: #fff1d6; color: #9c5600; border-color: #f3b559; }
+    .b-err { background: #ffe0e4; color: #9d1e2b; border-color: #ef8a94; }
+    .b-info { background: #dff1fc; color: #155c91; border-color: #7cc0ea; }
+
+    .progress-wrap {
+      height: 12px;
+      border-radius: 999px;
+      background: #dcecf6;
+      border: 1px solid #96c7e4;
+      overflow: hidden;
+      margin: 6px 0;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #53a916, #9be44b);
+      transition: width 0.25s ease;
+    }
+
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .slot {
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1px solid;
+      cursor: pointer;
+    }
+
+    .slot-free { background: #effbe2; border-color: #77c232; color: #255b05; }
+    .slot-booked { background: #dff1fc; border-color: #398ec9; color: #114c78; }
+    .slot-blocked { background: #ffe5e8; border-color: #d65b67; color: #8c1925; }
+
+    .exercise-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .exercise-img {
+      width: 100%;
+      height: 145px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--msn-border);
+      background: #e3f2fa;
+    }
+
+    .eva-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .eva-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      color: #fff;
+    }
+
+    .chat-box {
+      background: #fff;
+      border: 1px solid var(--msn-border-dark);
+      border-radius: 10px;
+      padding: 12px;
+      max-height: 330px;
+      overflow-y: auto;
+      margin-bottom: 10px;
+    }
+
+    .msg { margin-bottom: 10px; }
+    .msg-who { font-size: 0.76rem; font-weight: 700; color: var(--msn-accent); }
+    .msg-body {
+      margin-top: 2px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #eef7fd;
+      border-left: 3px solid #489fd8;
+      font-size: 0.86rem;
+      white-space: pre-line;
+    }
+
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.65);
-      display: none; place-items: center; padding: 16px; z-index: 50;
+      position: fixed;
+      inset: 0;
+      background: rgba(14, 42, 66, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
     }
-    .modal-backdrop.open { display: grid; }
-    .modal { width: 100%; max-width: 520px; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: #f7fcff;
+      border: 2px solid var(--msn-border-dark);
+      border-radius: 12px;
+      width: min(680px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 16px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.3);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--msn-border);
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+
+    .row-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    @media print {
+      .msn-topbar, .tabs, .no-print { display: none !important; }
+      .panel { border: none; box-shadow: none; }
+    }
   </style>
 </head>
 <body>
-  <header>
+  <header class="msn-topbar">
     <div class="brand">
-      <div id="brandLogoWrap"><div class="logo-fallback">MH</div></div>
+      <div class="status-orb" title="En línea"></div>
       <div>
-        <div id="brandTitle" style="font-size:1.15rem;font-weight:800;">Mediical-Hope</div>
-        <div id="brandSubtitle" class="muted">Ruta, rentabilidad, notas SOAP y portal del paciente</div>
+        <h1>FisioConta Pro <span style="font-weight:400;font-size:0.8rem;">(MSN Edition)</span></h1>
+        <small>Contabilidad MXN/USD · Clínica · Biblioteca · Citas &amp; EVA</small>
       </div>
     </div>
-    <div class="tabs" id="tabs">
-      <button data-tab="route" class="active">Ruta del día</button>
-      <button data-tab="patients">Pacientes y ganancia</button>
-      <button data-tab="soap">Notas SOAP</button>
-      <button data-tab="routines">Rutinas y media</button>
-      <button data-tab="portal">Vista Paciente</button>
-      <button id="openBrandBtn">Diseño y logo</button>
+    <div class="controls no-print">
+      <label>
+        Periodo
+        <select id="periodFilter" onchange="renderAll()">
+          <option value="month" selected>Este mes</option>
+          <option value="week">Esta semana</option>
+          <option value="all">Todo el año</option>
+        </select>
+      </label>
+      <label>
+        Moneda
+        <select id="currencyMode" onchange="renderAll()">
+          <option value="both" selected>MXN + USD</option>
+          <option value="MXN">Solo MXN</option>
+          <option value="USD">Solo USD</option>
+        </select>
+      </label>
+      <label>
+        TC
+        <input id="fxRate" type="number" step="0.01" min="1" value="18.50" onchange="saveFxAndRender()" />
+      </label>
+      <button class="btn btn-ghost" onclick="exportCsv()">Exportar CSV</button>
+      <button class="btn btn-danger" onclick="resetDemoData()">Reiniciar demo</button>
     </div>
   </header>
 
-  <main>
-    <div class="toolbar">
-      <label class="muted">Costo/km (MXN):
-        <input id="costPerKm" type="number" step="0.5" min="0" style="width:88px" />
-      </label>
-      <button id="exportJsonBtn">Exportar respaldo JSON</button>
-      <button id="importJsonBtn">Importar JSON</button>
-      <input id="importFileInput" type="file" accept="application/json" hidden />
-      <button id="resetSampleBtn">Restaurar datos de ejemplo</button>
-    </div>
+  <nav class="tabs no-print">
+    <button class="tab-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">Dashboard</button>
+    <button class="tab-btn" data-tab="accounting" onclick="switchTab('accounting')">Contabilidad</button>
+    <button class="tab-btn" data-tab="goals" onclick="switchTab('goals')">Presupuesto y Metas</button>
+    <button class="tab-btn" data-tab="patients" onclick="switchTab('patients')">Pacientes</button>
+    <button class="tab-btn" data-tab="appointments" onclick="switchTab('appointments')">Gestor de Citas</button>
+    <button class="tab-btn" data-tab="patient-portal" onclick="switchTab('patient-portal')">Portal Px &amp; EVA</button>
+    <button class="tab-btn" data-tab="exercises" onclick="switchTab('exercises')">Biblioteca Ejercicios</button>
+    <button class="tab-btn" data-tab="billing" onclick="switchTab('billing')">Facturación</button>
+    <button class="tab-btn" data-tab="ai" onclick="switchTab('ai')">Recepción IA</button>
+  </nav>
 
-    <section id="view-route" class="grid"></section>
+  <main class="container">
+    <section class="panel">
+      <!-- DASHBOARD -->
+      <div id="tab-dashboard" class="tab-content active">
+        <div class="grid-kpis" id="kpiGrid"></div>
 
-    <section id="view-patients" hidden>
-      <div class="grid">
-        <div class="card">
-          <h3 id="patientFormTitle" style="margin:0">Nuevo paciente</h3>
-          <input id="pName" placeholder="Nombre completo" />
-          <input id="pAddress" placeholder="Dirección en Torreón" />
-          <input id="pDiagnosis" placeholder="Diagnóstico" />
-          <div class="row">
-            <input id="pKm" type="number" step="0.1" placeholder="Km" style="flex:1" />
-            <input id="pRate" type="number" step="10" placeholder="Tarifa MXN" style="flex:1" />
-            <input id="pSessions" type="number" min="0" placeholder="Sesiones" style="flex:1" />
+        <div class="grid-3">
+          <div class="card gauge-box">
+            <div class="kpi-title">Cumplimiento Ingresos vs Meta</div>
+            <canvas id="gaugeIncome" height="120"></canvas>
+            <div class="gauge-score" id="gaugeIncomeVal">0%</div>
           </div>
-          <div class="row">
-            <button id="savePatientBtn" class="primary">Agregar paciente</button>
-            <button id="cancelEditBtn" hidden>Cancelar</button>
+          <div class="card gauge-box">
+            <div class="kpi-title">Uso Presupuesto Egresos</div>
+            <canvas id="gaugeExpense" height="120"></canvas>
+            <div class="gauge-score" id="gaugeExpenseVal">0%</div>
           </div>
-        </div>
-        <div id="patientsList" class="stack"></div>
-      </div>
-    </section>
-
-    <section id="view-soap" hidden>
-      <div class="grid">
-        <div class="card">
-          <h3 style="margin:0">Nueva nota SOAP</h3>
-          <select id="soapPatientSelect"></select>
-          <textarea id="soapS" rows="2" placeholder="S - Subjetivo"></textarea>
-          <textarea id="soapO" rows="2" placeholder="O - Objetivo"></textarea>
-          <textarea id="soapA" rows="2" placeholder="A - Análisis"></textarea>
-          <textarea id="soapP" rows="2" placeholder="P - Plan"></textarea>
-          <button id="saveSoapBtn" class="primary">Guardar nota SOAP</button>
-        </div>
-        <div id="soapList" class="stack"></div>
-      </div>
-    </section>
-
-    <section id="view-routines" hidden>
-      <div class="grid">
-        <div class="card">
-          <h3 style="margin:0">Asignar ejercicio con imagen o video</h3>
-          <select id="routinePatientSelect"></select>
-          <input id="exName" placeholder="Nombre del ejercicio" />
-          <input id="exDose" placeholder="Series y repeticiones (ej. 3 x 12 reps)" />
-          <input id="exNote" placeholder="Precaución (ej. Detener si hay dolor agudo)" />
-          <input id="exMediaUrl" placeholder="URL de imagen, .mp4 o enlace de YouTube" />
-          <input id="exMediaFile" type="file" accept="image/*,video/*" />
-          <button id="addExerciseBtn" class="primary">Añadir ejercicio</button>
-        </div>
-        <div id="routineList" class="stack"></div>
-      </div>
-    </section>
-
-    <section id="view-portal" hidden>
-      <div class="card">
-        <div class="row">
-          <h3 style="margin:0">Portal del paciente</h3>
-          <div class="row">
-            <input id="portalCodeInput" placeholder="Código (ej. FIS-101)" style="width:160px" />
-            <button id="portalLoadBtn" class="secondary">Abrir</button>
+          <div class="card gauge-box">
+            <div class="kpi-title">Margen Operativo Neto</div>
+            <canvas id="gaugeMargin" height="120"></canvas>
+            <div class="gauge-score" id="gaugeMarginVal">0%</div>
           </div>
         </div>
-        <div id="portalContent" class="stack"></div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="kpi-title" style="margin-bottom:6px;">Ingresos vs Egresos Mensual</div>
+            <canvas id="chartCashflow" height="185"></canvas>
+          </div>
+          <div class="card">
+            <div class="kpi-title" style="margin-bottom:6px;">Citas de la Semana</div>
+            <canvas id="chartVisits" height="185"></canvas>
+          </div>
+          <div class="card">
+            <div class="kpi-title" style="margin-bottom:6px;">Pacientes por Tratamiento</div>
+            <canvas id="chartTreatments" height="185"></canvas>
+          </div>
+          <div class="card">
+            <div class="kpi-title" style="margin-bottom:6px;">Egresos por Categoría</div>
+            <canvas id="chartExpenses" height="185"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONTABILIDAD -->
+      <div id="tab-accounting" class="tab-content">
+        <div class="card" style="margin-bottom:14px;">
+          <h3 style="margin:0 0 10px;">Registrar Ingreso / Egreso</h3>
+          <form onsubmit="addTx(event)" class="form-grid">
+            <div class="field">
+              <label>Fecha</label>
+              <input type="date" id="txDate" required />
+            </div>
+            <div class="field">
+              <label>Tipo</label>
+              <select id="txType">
+                <option value="income">Ingreso</option>
+                <option value="expense">Egreso</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Categoría</label>
+              <input type="text" id="txCategory" placeholder="Ej. Terapia domicilio, Insumos" required />
+            </div>
+            <div class="field">
+              <label>Moneda captura</label>
+              <select id="txCurrency">
+                <option value="MXN">MXN</option>
+                <option value="USD">USD</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Monto</label>
+              <input type="number" step="0.01" min="0.01" id="txAmount" required />
+            </div>
+            <div class="field">
+              <label>Nota / Paciente</label>
+              <input type="text" id="txNote" placeholder="Opcional" />
+            </div>
+            <div class="field" style="justify-content:flex-end;">
+              <button class="btn btn-green" type="submit">Guardar movimiento</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="form-grid" style="margin-bottom:10px;">
+          <input type="text" id="txSearch" placeholder="Buscar categoría o nota..." oninput="renderAccounting()" />
+          <select id="txFilterType" onchange="renderAccounting()">
+            <option value="all">Todos</option>
+            <option value="income">Solo ingresos</option>
+            <option value="expense">Solo egresos</option>
+          </select>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Tipo</th>
+              <th>Categoría</th>
+              <th>Nota</th>
+              <th>Monto (MXN / USD)</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+          <tbody id="txTableBody"></tbody>
+        </table>
+      </div>
+
+      <!-- METAS -->
+      <div id="tab-goals" class="tab-content">
+        <div class="card" style="margin-bottom:14px;">
+          <h3 style="margin:0 0 10px;">Nueva Meta / Presupuesto</h3>
+          <form onsubmit="addGoal(event)" class="form-grid">
+            <div class="field">
+              <label>Nombre</label>
+              <input type="text" id="goalName" placeholder="Ej. Sonda US MSK" required />
+            </div>
+            <div class="field">
+              <label>Meta (MXN)</label>
+              <input type="number" step="100" min="100" id="goalTarget" required />
+            </div>
+            <div class="field">
+              <label>Ahorrado (MXN)</label>
+              <input type="number" step="100" min="0" id="goalSaved" value="0" required />
+            </div>
+            <div class="field">
+              <label>Prioridad</label>
+              <select id="goalPriority">
+                <option value="Alta">Alta</option>
+                <option value="Media">Media</option>
+                <option value="Baja">Baja</option>
+              </select>
+            </div>
+            <div class="field" style="justify-content:flex-end;">
+              <button class="btn btn-green" type="submit">Agregar meta</button>
+            </div>
+          </form>
+        </div>
+        <div id="goalsGrid" class="grid-2"></div>
+      </div>
+
+      <!-- PACIENTES -->
+      <div id="tab-patients" class="tab-content">
+        <div class="card" style="margin-bottom:14px;">
+          <h3 style="margin:0 0 10px;">Nuevo Paciente</h3>
+          <form onsubmit="addPatient(event)" class="form-grid">
+            <div class="field">
+              <label>Nombre completo</label>
+              <input type="text" id="ptName" required />
+            </div>
+            <div class="field">
+              <label>Teléfono (WhatsApp)</label>
+              <input type="text" id="ptPhone" placeholder="52871..." required />
+            </div>
+            <div class="field">
+              <label>Tratamiento</label>
+              <select id="ptTreatment">
+                <option>Fisioterapia general</option>
+                <option>Rehabilitación</option>
+                <option>Terapia manual</option>
+                <option>Ejercicio terapéutico</option>
+                <option>Cardiorrespiratoria</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>EVA actual (0-10)</label>
+              <input type="number" min="0" max="10" id="ptEva" value="5" />
+            </div>
+            <div class="field" style="justify-content:flex-end;">
+              <button class="btn btn-green" type="submit">Guardar paciente</button>
+            </div>
+          </form>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Paciente</th>
+              <th>Tratamiento</th>
+              <th>EVA</th>
+              <th>Resumen clínico</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="patientsTableBody"></tbody>
+        </table>
+      </div>
+
+      <!-- GESTOR DE CITAS -->
+      <div id="tab-appointments" class="tab-content">
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="margin:0 0 10px;">Disponibilidad Horaria</h3>
+            <div class="form-grid">
+              <div class="field">
+                <label>Fecha a consultar</label>
+                <input type="date" id="availDate" onchange="renderSlots()" />
+              </div>
+              <div class="field">
+                <label>Hora inicio</label>
+                <input type="number" min="6" max="18" id="availStart" value="8" onchange="saveAvailability()" />
+              </div>
+              <div class="field">
+                <label>Hora fin</label>
+                <input type="number" min="10" max="22" id="availEnd" value="20" onchange="saveAvailability()" />
+              </div>
+              <div class="field">
+                <label>Bloque (min)</label>
+                <select id="availStep" onchange="saveAvailability()">
+                  <option value="60" selected>60 min</option>
+                  <option value="30">30 min</option>
+                </select>
+              </div>
+            </div>
+            <div class="kpi-sub">Haz clic en un hueco: Libre → Bloquear/Liberar · Agendado → Reprogramar.</div>
+            <div id="slotsGrid" class="slots-grid"></div>
+          </div>
+
+          <div class="card">
+            <h3 style="margin:0 0 10px;">Agendar / Mover Cita</h3>
+            <form onsubmit="saveAppointment(event)" class="form-grid">
+              <input type="hidden" id="apptEditId" />
+              <div class="field">
+                <label>Paciente</label>
+                <input type="text" id="apptPatient" required />
+              </div>
+              <div class="field">
+                <label>Fecha</label>
+                <input type="date" id="apptDate" required />
+              </div>
+              <div class="field">
+                <label>Hora</label>
+                <input type="time" id="apptTime" required />
+              </div>
+              <div class="field">
+                <label>Estado</label>
+                <select id="apptStatus">
+                  <option value="Confirmada">Confirmada</option>
+                  <option value="Pendiente">Pendiente</option>
+                  <option value="Completada">Completada</option>
+                  <option value="Cancelada">Cancelada</option>
+                </select>
+              </div>
+              <div class="field" style="grid-column:1/-1;">
+                <label>Motivo / Notas</label>
+                <input type="text" id="apptNotes" placeholder="Ej. Valoración lumbar, domicilio" />
+              </div>
+              <div class="row-actions" style="grid-column:1/-1;">
+                <button class="btn btn-green" type="submit">Guardar cita</button>
+                <button class="btn btn-ghost" type="button" onclick="clearApptForm()">Limpiar</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <table style="margin-top:12px;">
+          <thead>
+            <tr>
+              <th>Fecha y hora</th>
+              <th>Paciente</th>
+              <th>Motivo</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="apptTableBody"></tbody>
+        </table>
+      </div>
+
+      <!-- PORTAL PX & EVA -->
+      <div id="tab-patient-portal" class="tab-content">
+        <div class="card">
+          <h3 style="margin:0 0 6px;">Portal de Autoservicio del Paciente — Cuestionario Clínico &amp; Solicitud de Cita</h3>
+          <p class="kpi-sub" style="margin-top:0;">Al enviar, se registra en la Agenda, se actualiza el Expediente Clínico y se genera un resumen listo para WhatsApp.</p>
+          <form onsubmit="submitPatientIntake(event)" class="form-grid">
+            <div class="field">
+              <label>Nombre completo</label>
+              <input type="text" id="intakeName" required />
+            </div>
+            <div class="field">
+              <label>Teléfono (WhatsApp)</label>
+              <input type="text" id="intakePhone" placeholder="52871..." required />
+            </div>
+            <div class="field">
+              <label>Fecha deseada</label>
+              <input type="date" id="intakeDate" required />
+            </div>
+            <div class="field">
+              <label>Hora deseada</label>
+              <input type="time" id="intakeTime" value="10:00" required />
+            </div>
+            <div class="field">
+              <label>Zona afectada</label>
+              <input type="text" id="intakeZone" placeholder="Ej. Rodilla derecha, lumbar" required />
+            </div>
+            <div class="field">
+              <label>Escala EVA del dolor (0-10)</label>
+              <div class="eva-bar">
+                <input type="range" min="0" max="10" value="6" id="intakeEva" oninput="updateEvaBadge()" style="flex:1;" />
+                <span id="intakeEvaBadge" class="eva-pill" style="background:#e08a1e;">6/10</span>
+              </div>
+            </div>
+            <div class="field" style="grid-column:1/-1;">
+              <label>Descripción del problema</label>
+              <textarea id="intakeProblem" rows="2" required></textarea>
+            </div>
+            <div class="field">
+              <label>Antecedentes médicos</label>
+              <input type="text" id="intakeHistory" placeholder="Diabetes, HTA, etc." />
+            </div>
+            <div class="field">
+              <label>Medicamentos actuales</label>
+              <input type="text" id="intakeMeds" />
+            </div>
+            <div class="field">
+              <label>Cirugías previas</label>
+              <input type="text" id="intakeSurgeries" />
+            </div>
+            <div class="field">
+              <label>Alergias</label>
+              <input type="text" id="intakeAllergies" />
+            </div>
+            <div class="field" style="grid-column:1/-1;">
+              <label>Banderas rojas (fiebre, pérdida de fuerza/sensibilidad, trauma grave)</label>
+              <input type="text" id="intakeRedFlags" placeholder="Ninguna / especificar" />
+            </div>
+            <div class="row-actions" style="grid-column:1/-1;">
+              <button class="btn btn-green" type="submit">Solicitar cita y guardar ficha</button>
+              <button class="btn btn-ghost" type="button" onclick="copyIntakeWhatsapp()">Copiar / Abrir WhatsApp</button>
+            </div>
+          </form>
+          <div id="intakeSummary" class="msg-body" style="margin-top:12px;display:none;"></div>
+        </div>
+      </div>
+
+      <!-- BIBLIOTECA DE EJERCICIOS -->
+      <div id="tab-exercises" class="tab-content">
+        <div class="form-grid" style="margin-bottom:12px;">
+          <input type="text" id="exSearch" placeholder="Buscar ejercicio..." oninput="renderExercises()" />
+          <select id="exCategory" onchange="renderExercises()">
+            <option value="Todas">Todas las zonas</option>
+            <option value="Rodilla">Rodilla</option>
+            <option value="Lumbar">Lumbar</option>
+            <option value="Hombro">Hombro</option>
+            <option value="Cervical">Cervical</option>
+            <option value="Tobillo">Tobillo</option>
+            <option value="Cardiorrespiratoria">Cardiorrespiratoria</option>
+          </select>
+          <button class="btn btn-green" onclick="openAddExerciseModal()">+ Agregar ejercicio</button>
+        </div>
+        <div id="exercisesGrid" class="grid-3"></div>
+      </div>
+
+      <!-- FACTURACIÓN -->
+      <div id="tab-billing" class="tab-content">
+        <div class="row-actions no-print" style="margin-bottom:10px;">
+          <button class="btn" onclick="window.print()">Imprimir / Guardar PDF</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Folio</th>
+              <th>Fecha</th>
+              <th>Concepto</th>
+              <th>Monto (MXN / USD)</th>
+            </tr>
+          </thead>
+          <tbody id="billingTableBody"></tbody>
+        </table>
+      </div>
+
+      <!-- RECEPCIÓN IA -->
+      <div id="tab-ai" class="tab-content">
+        <div class="chat-box" id="aiChatBox"></div>
+        <form onsubmit="sendAiMessage(event)" class="row-actions">
+          <input type="text" id="aiInput" placeholder="Pregunta: balance, ingresos, citas de hoy, dolor alto..." style="flex:1;" required />
+          <button class="btn btn-green" type="submit">Enviar</button>
+        </form>
       </div>
     </section>
   </main>
 
-  <div class="modal-backdrop" id="brandModal">
-    <div class="modal stack">
-      <h3 style="margin:0">Personalizar Mediical-Hope</h3>
-      <input id="brandTitleInput" placeholder="Nombre visible" />
-      <input id="brandSubtitleInput" placeholder="Subtítulo" />
-      <label class="muted">Logo (archivo de imagen)
-        <input id="brandLogoFile" type="file" accept="image/*" />
-      </label>
-      <div class="row">
-        <label class="muted">Color principal <input id="accentInput" type="color" value="#22c55e" /></label>
-        <label class="muted">Color secundario <input id="accent2Input" type="color" value="#38bdf8" /></label>
+  <!-- MODAL GENÉRICO -->
+  <div id="modalBackdrop" class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle" style="margin:0;">Detalle</h3>
+        <button class="btn btn-ghost" onclick="closeModal()">Cerrar</button>
       </div>
-      <div class="row">
-        <button id="saveBrandBtn" class="primary">Guardar diseño</button>
-        <button id="closeBrandBtn">Cerrar</button>
-      </div>
+      <div id="modalBody"></div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "mediical_hope_state_v1";
-    const SAMPLE = {
-      branding: {
-        title: "Mediical-Hope",
-        subtitle: "Ruta, rentabilidad, notas SOAP y portal del paciente",
-        logoDataUrl: "",
-        accent: "#22c55e",
-        accent2: "#38bdf8"
-      },
-      costPerKm: 6,
-      editingPatientId: null,
-      activeTab: "route",
-      portalCode: "FIS-101",
-      patients: [
-        { id: "p1", code: "FIS-101", name: "Sofía Mendoza", address: "Calzada de los Sicomoros 214, Torreón Jardín", diagnosis: "Tendinopatía supraespinoso", km: 6.4, rate: 650, sessions: 4, status: "Pendiente", time: "09:30", modality: "Onda de choque + movilidad" },
-        { id: "p2", code: "FIS-202", name: "Carlos Herrera", address: "Av. Hidalgo 520 Pte, Centro, Torreón", diagnosis: "Postoperatorio rodilla (LCA)", km: 4.2, rate: 600, sessions: 2, status: "En camino", time: "11:30", modality: "Eco MSK de control" },
-        { id: "p3", code: "FIS-303", name: "Elena Navarro", address: "Privada del Marqués 88, Rincón del Marqués", diagnosis: "Lumbalgia mecánica", km: 11.5, rate: 750, sessions: 1, status: "Pendiente", time: "17:00", modality: "Tecarterapia" }
-      ],
-      soaps: [],
-      routines: {
-        p1: [
-          { id: "e1", name: "Péndulo de Codman", dose: "3 x 30 seg", note: "Sin carga", media: "", done: false }
-        ]
-      }
+    const KEYS = {
+      tx: "fisioconta_msn_tx_v1",
+      goals: "fisioconta_msn_goals_v1",
+      patients: "fisioconta_msn_patients_v1",
+      appts: "fisioconta_msn_appts_v1",
+      avail: "fisioconta_msn_avail_v1",
+      exercises: "fisioconta_msn_exercises_v1",
+      fx: "fisioconta_msn_fx_v1"
     };
 
-    let state = loadState();
+    const todayStr = () => new Date().toISOString().slice(0, 10);
 
-    function loadState() {
+    const DEMO_EXERCISES = [
+      {
+        id: "ex1",
+        name: "Elevación de pierna recta (SLR)",
+        category: "Rodilla",
+        dosage: "3 series x 12 reps",
+        level: "Básico",
+        image: "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=600&q=70",
+        video: "",
+        steps: "Boca arriba, una rodilla flexionada y la otra extendida. Activa el cuádriceps y eleva 30-45 cm sin arquear la espalda.",
+        precautions: "Detener si hay dolor articular agudo o bloqueo."
+      },
+      {
+        id: "ex2",
+        name: "Puente glúteo controlado",
+        category: "Lumbar",
+        dosage: "3 series x 10 reps",
+        level: "Básico",
+        image: "https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=600&q=70",
+        video: "",
+        steps: "Boca arriba con rodillas flexionadas. Eleva la pelvis alineando cadera y hombros, mantén 3 segundos y baja lento.",
+        precautions: "Evitar hiperextensión lumbar."
+      },
+      {
+        id: "ex3",
+        name: "Péndulo de Codman",
+        category: "Hombro",
+        dosage: "2 min por brazo",
+        level: "Suave",
+        image: "https://images.unsplash.com/photo-1599058917212-d750089bc07e?auto=format&fit=crop&w=600&q=70",
+        video: "",
+        steps: "Inclina el torso apoyando el brazo sano en una mesa. Deja colgar el brazo afectado y dibuja círculos pequeños.",
+        precautions: "Movimiento pasivo, sin forzar."
+      },
+      {
+        id: "ex4",
+        name: "Retracción cervical (chin tuck)",
+        category: "Cervical",
+        dosage: "3 series x 10 reps",
+        level: "Básico",
+        image: "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=600&q=70",
+        video: "",
+        steps: "Mirada al frente, desliza la barbilla hacia atrás haciendo doble mentón sin inclinar cabeza.",
+        precautions: "Suspender ante mareo o parestesias."
+      },
+      {
+        id: "ex5",
+        name: "Alfabeto de tobillo",
+        category: "Tobillo",
+        dosage: "1-2 repeticiones",
+        level: "Suave",
+        image: "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=600&q=70",
+        video: "",
+        steps: "Sentado, traza las letras del abecedario en el aire moviendo solo el tobillo.",
+        precautions: "Respetar rango indoloro."
+      },
+      {
+        id: "ex6",
+        name: "Respiración diafragmática con labios fruncidos",
+        category: "Cardiorrespiratoria",
+        dosage: "5 min",
+        level: "Básico",
+        image: "https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=600&q=70",
+        video: "",
+        steps: "Inhala por nariz expandiendo abdomen; exhala lento por labios semicerrados el doble de tiempo.",
+        precautions: "Pausar si aparece disnea intensa."
+      }
+    ];
+
+    function load(key, fallback) {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(SAMPLE);
-        return { ...structuredClone(SAMPLE), ...JSON.parse(raw) };
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : structuredClone(fallback);
       } catch {
-        return structuredClone(SAMPLE);
+        return structuredClone(fallback);
       }
     }
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+    function save(key, val) {
+      localStorage.setItem(key, JSON.stringify(val));
     }
-    function netIncome(p) {
-      return Math.round(Number(p.rate || 0) - Number(p.km || 0) * Number(state.costPerKm || 0));
-    }
-    function youtubeEmbed(url) {
-      const m = (url || "").match(/(?:youtu\.be\/|v=|embed\/)([A-Za-z0-9_-]{6,})/);
-      return m ? `https://www.youtube.com/embed/${m[1]}` : "";
-    }
-    function renderMedia(src) {
-      if (!src) return "";
-      const yt = youtubeEmbed(src);
-      if (yt) return `<div class="media-box"><iframe src="${yt}" allowfullscreen loading="lazy"></iframe></div>`;
-      if (src.startsWith("data:video") || /\.(mp4|webm|ogg)(\?|$)/i.test(src)) {
-        return `<div class="media-box"><video src="${src}" controls playsinline></video></div>`;
+
+    function seedIfEmpty() {
+      if (!localStorage.getItem(KEYS.tx)) {
+        const t = todayStr();
+        save(KEYS.tx, [
+          { id: "t1", date: t, type: "income", category: "Terapia domicilio", amountMxn: 1400, note: "Sofía Ramírez" },
+          { id: "t2", date: t, type: "income", category: "Valoración + EVA", amountMxn: 900, note: "Carlos Méndez" },
+          { id: "t3", date: t, type: "expense", category: "Gasolina / Traslados", amountMxn: 450, note: "Ruta Torreón" },
+          { id: "t4", date: t, type: "expense", category: "Insumos clínicos", amountMxn: 620, note: "Vendas y gel" }
+        ]);
       }
-      return `<div class="media-box"><img src="${src}" alt="Ejercicio" loading="lazy" /></div>`;
+      if (!localStorage.getItem(KEYS.goals)) {
+        save(KEYS.goals, [
+          { id: "g1", name: "Sonda US MSK portátil", targetMxn: 45000, savedMxn: 18500, priority: "Alta" },
+          { id: "g2", name: "Fondo de emergencia clínica", targetMxn: 25000, savedMxn: 16000, priority: "Media" }
+        ]);
+      }
+      if (!localStorage.getItem(KEYS.patients)) {
+        save(KEYS.patients, [
+          {
+            id: "p1", name: "Sofía Ramírez", phone: "528711112233", treatment: "Rehabilitación", eva: 4,
+            history: "Esguince grado II", meds: "Ninguno", surgeries: "No", allergies: "No", redFlags: "Ninguna",
+            notes: ["Inicio de fortalecimiento de tobillo."]
+          },
+          {
+            id: "p2", name: "Carlos Méndez", phone: "528714445566", treatment: "Terapia manual", eva: 7,
+            history: "Lumbalgia mecánica", meds: "Paracetamol ocasional", surgeries: "No", allergies: "Penicilina", redFlags: "Ninguna",
+            notes: ["Evaluación inicial con EVA 7/10."]
+          }
+        ]);
+      }
+      if (!localStorage.getItem(KEYS.appts)) {
+        const t = todayStr();
+        save(KEYS.appts, [
+          { id: "a1", patient: "Sofía Ramírez", date: t, time: "10:00", status: "Confirmada", notes: "Sesión 4" },
+          { id: "a2", patient: "Carlos Méndez", date: t, time: "12:00", status: "Pendiente", notes: "Control lumbar" }
+        ]);
+      }
+      if (!localStorage.getItem(KEYS.avail)) {
+        save(KEYS.avail, { start: 8, end: 20, step: 60, blocked: [] });
+      }
+      if (!localStorage.getItem(KEYS.exercises)) {
+        save(KEYS.exercises, DEMO_EXERCISES);
+      }
+      if (!localStorage.getItem(KEYS.fx)) {
+        save(KEYS.fx, 18.5);
+      }
     }
 
-    function applyBranding() {
-      const b = state.branding;
-      document.title = b.title || "Mediical-Hope";
-      document.getElementById("brandTitle").textContent = b.title || "Mediical-Hope";
-      document.getElementById("brandSubtitle").textContent = b.subtitle || "";
-      document.documentElement.style.setProperty("--accent", b.accent || "#22c55e");
-      document.documentElement.style.setProperty("--accent-2", b.accent2 || "#38bdf8");
-      const wrap = document.getElementById("brandLogoWrap");
-      wrap.innerHTML = b.logoDataUrl
-        ? `<img src="${b.logoDataUrl}" alt="Logo" />`
-        : `<div class="logo-fallback">MH</div>`;
+    let charts = {};
+
+    function getFx() {
+      const v = parseFloat(document.getElementById("fxRate").value);
+      return Number.isFinite(v) && v > 0 ? v : 18.5;
     }
 
-    function setTab(tab) {
-      state.activeTab = tab;
-      saveState();
-      document.querySelectorAll("#tabs button[data-tab]").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.tab === tab);
-      });
-      ["route", "patients", "soap", "routines", "portal"].forEach(name => {
-        document.getElementById(`view-${name}`).hidden = name !== tab;
-      });
+    function saveFxAndRender() {
+      save(KEYS.fx, getFx());
       renderAll();
     }
 
-    function renderRoute() {
-      const el = document.getElementById("view-route");
-      el.innerHTML = state.patients.map(p => `
-        <div class="card">
-          <div class="row">
-            <strong>${p.time || "Cita"} · ${p.name}</strong>
-            <span class="badge">Neto $${netIncome(p)} MXN</span>
-          </div>
-          <div class="muted">${p.address}</div>
-          <div class="muted">${p.modality || p.diagnosis} · ${p.km} km · $${p.rate} MXN</div>
-          <div class="row">
-            <select onchange="updateStatus('${p.id}', this.value)">
-              ${["Pendiente", "En camino", "Completada"].map(s => `<option ${p.status===s?"selected":""}>${s}</option>`).join("")}
-            </select>
-            <button onclick="openPatientSoap('${p.id}')">SOAP</button>
-          </div>
-        </div>
+    function fmtMoney(mxn) {
+      const mode = document.getElementById("currencyMode").value;
+      const fx = getFx();
+      const mxnStr = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 0 }).format(mxn);
+      const usdStr = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(mxn / fx);
+      if (mode === "MXN") return mxnStr;
+      if (mode === "USD") return usdStr;
+      return `${mxnStr} · ${usdStr}`;
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll(".tab-content").forEach(s => s.classList.toggle("active", s.id === `tab-${tab}`));
+      if (tab === "dashboard") renderDashboard();
+      if (tab === "appointments") renderSlots();
+    }
+
+    function filterTxByPeriod(txList) {
+      const p = document.getElementById("periodFilter").value;
+      if (p === "all") return txList;
+      const now = new Date();
+      const cutoff = new Date(now);
+      if (p === "week") cutoff.setDate(now.getDate() - 7);
+      else cutoff.setDate(1);
+      const cutStr = cutoff.toISOString().slice(0, 10);
+      return txList.filter(t => t.date >= cutStr);
+    }
+
+    function makeGauge(id, pct, color) {
+      const clamped = Math.max(0, Math.min(100, pct));
+      if (charts[id]) charts[id].destroy();
+      charts[id] = new Chart(document.getElementById(id), {
+        type: "doughnut",
+        data: {
+          datasets: [{
+            data: [clamped, 100 - clamped],
+            backgroundColor: [color, "#dcecf6"],
+            borderWidth: 0,
+            circumference: 180,
+            rotation: -90
+          }]
+        },
+        options: { cutout: "72%", plugins: { legend: { display: false }, tooltip: { enabled: false } } }
+      });
+    }
+
+    function renderDashboard() {
+      const allTx = load(KEYS.tx, []);
+      const tx = filterTxByPeriod(allTx);
+      const patients = load(KEYS.patients, []);
+      const appts = load(KEYS.appts, []);
+
+      const income = tx.filter(t => t.type === "income").reduce((s, t) => s + t.amountMxn, 0);
+      const expense = tx.filter(t => t.type === "expense").reduce((s, t) => s + t.amountMxn, 0);
+      const balance = income - expense;
+      const todayAppts = appts.filter(a => a.date === todayStr()).length;
+      const avgEva = patients.length
+        ? (patients.reduce((s, p) => s + (Number(p.eva) || 0), 0) / patients.length).toFixed(1)
+        : "0.0";
+
+      document.getElementById("kpiGrid").innerHTML = `
+        <div class="card"><div class="kpi-title">Ingresos</div><div class="kpi-val" style="color:#2d6a08;">${fmtMoney(income)}</div><div class="kpi-sub">${tx.filter(t=>t.type==="income").length} movimientos</div></div>
+        <div class="card"><div class="kpi-title">Egresos</div><div class="kpi-val" style="color:#b02432;">${fmtMoney(expense)}</div><div class="kpi-sub">${tx.filter(t=>t.type==="expense").length} movimientos</div></div>
+        <div class="card"><div class="kpi-title">Balance Neto</div><div class="kpi-val" style="color:#155c91;">${fmtMoney(balance)}</div><div class="kpi-sub">TC: ${getFx().toFixed(2)} MXN/USD</div></div>
+        <div class="card"><div class="kpi-title">Citas Hoy</div><div class="kpi-val">${todayAppts}</div><div class="kpi-sub">${patients.length} pacientes activos</div></div>
+        <div class="card"><div class="kpi-title">EVA Promedio</div><div class="kpi-val">${avgEva}/10</div><div class="kpi-sub">Escala de dolor</div></div>
+      `;
+
+      const goalIncome = 24000;
+      const budgetExpense = 10000;
+      const incPct = Math.round((income / goalIncome) * 100);
+      const expPct = Math.round((expense / budgetExpense) * 100);
+      const marginPct = income > 0 ? Math.max(0, Math.round((balance / income) * 100)) : 0;
+
+      makeGauge("gaugeIncome", incPct, "#53a916");
+      makeGauge("gaugeExpense", expPct, expPct > 90 ? "#cf3d4a" : "#e08a1e");
+      makeGauge("gaugeMargin", marginPct, "#287ec0");
+
+      document.getElementById("gaugeIncomeVal").textContent = `${incPct}%`;
+      document.getElementById("gaugeExpenseVal").textContent = `${expPct}%`;
+      document.getElementById("gaugeMarginVal").textContent = `${marginPct}%`;
+
+      const byCatExp = {};
+      tx.filter(t => t.type === "expense").forEach(t => {
+        byCatExp[t.category] = (byCatExp[t.category] || 0) + t.amountMxn;
+      });
+
+      const byTreat = {};
+      patients.forEach(p => { byTreat[p.treatment] = (byTreat[p.treatment] || 0) + 1; });
+
+      const rebuild = (id, cfg) => {
+        if (charts[id]) charts[id].destroy();
+        charts[id] = new Chart(document.getElementById(id), cfg);
+      };
+
+      rebuild("chartCashflow", {
+        type: "bar",
+        data: {
+          labels: ["Periodo actual"],
+          datasets: [
+            { label: "Ingresos (MXN)", data: [income], backgroundColor: "#53a916" },
+            { label: "Egresos (MXN)", data: [expense], backgroundColor: "#e08a1e" }
+          ]
+        },
+        options: { responsive: true }
+      });
+
+      rebuild("chartVisits", {
+        type: "bar",
+        data: {
+          labels: ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"],
+          datasets: [{
+            label: "Citas",
+            data: [3, 5, todayAppts || 2, 4, 3, 2],
+            backgroundColor: "#2b82bd"
+          }]
+        },
+        options: { responsive: true }
+      });
+
+      rebuild("chartTreatments", {
+        type: "doughnut",
+        data: {
+          labels: Object.keys(byTreat),
+          datasets: [{ data: Object.values(byTreat), backgroundColor: ["#2b82bd", "#53a916", "#e08a1e", "#8e63ce", "#3ab7b2"] }]
+        }
+      });
+
+      rebuild("chartExpenses", {
+        type: "pie",
+        data: {
+          labels: Object.keys(byCatExp),
+          datasets: [{ data: Object.values(byCatExp), backgroundColor: ["#cf3d4a", "#e08a1e", "#2b82bd", "#53a916"] }]
+        }
+      });
+    }
+
+    function addTx(e) {
+      e.preventDefault();
+      const fx = getFx();
+      const curr = document.getElementById("txCurrency").value;
+      const amt = parseFloat(document.getElementById("txAmount").value);
+      const amountMxn = curr === "USD" ? amt * fx : amt;
+      const tx = load(KEYS.tx, []);
+      tx.unshift({
+        id: "t" + Date.now(),
+        date: document.getElementById("txDate").value,
+        type: document.getElementById("txType").value,
+        category: document.getElementById("txCategory").value.trim(),
+        amountMxn,
+        note: document.getElementById("txNote").value.trim()
+      });
+      save(KEYS.tx, tx);
+      e.target.reset();
+      document.getElementById("txDate").value = todayStr();
+      renderAll();
+    }
+
+    function deleteTx(id) {
+      save(KEYS.tx, load(KEYS.tx, []).filter(t => t.id !== id));
+      renderAll();
+    }
+
+    function renderAccounting() {
+      const q = (document.getElementById("txSearch").value || "").toLowerCase();
+      const typeF = document.getElementById("txFilterType").value;
+      const rows = load(KEYS.tx, []).filter(t => {
+        if (typeF !== "all" && t.type !== typeF) return false;
+        return !q || `${t.category} ${t.note}`.toLowerCase().includes(q);
+      });
+      document.getElementById("txTableBody").innerHTML = rows.map(t => `
+        <tr>
+          <td>${t.date}</td>
+          <td><span class="badge ${t.type === "income" ? "b-ok" : "b-err"}">${t.type === "income" ? "Ingreso" : "Egreso"}</span></td>
+          <td>${t.category}</td>
+          <td>${t.note || "-"}</td>
+          <td>${fmtMoney(t.amountMxn)}</td>
+          <td><button class="btn btn-danger" onclick="deleteTx('${t.id}')">X</button></td>
+        </tr>
       `).join("");
+    }
+
+    function addGoal(e) {
+      e.preventDefault();
+      const goals = load(KEYS.goals, []);
+      goals.push({
+        id: "g" + Date.now(),
+        name: document.getElementById("goalName").value.trim(),
+        targetMxn: parseFloat(document.getElementById("goalTarget").value),
+        savedMxn: parseFloat(document.getElementById("goalSaved").value),
+        priority: document.getElementById("goalPriority").value
+      });
+      save(KEYS.goals, goals);
+      e.target.reset();
+      renderGoals();
+    }
+
+    function addGoalDeposit(id) {
+      const goals = load(KEYS.goals, []);
+      const g = goals.find(x => x.id === id);
+      if (!g) return;
+      g.savedMxn = Math.min(g.targetMxn, g.savedMxn + 1500);
+      save(KEYS.goals, goals);
+      renderGoals();
+    }
+
+    function renderGoals() {
+      const goals = load(KEYS.goals, []);
+      document.getElementById("goalsGrid").innerHTML = goals.map(g => {
+        const pct = Math.min(100, Math.round((g.savedMxn / g.targetMxn) * 100));
+        return `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>${g.name}</strong>
+              <span class="badge b-info">${g.priority}</span>
+            </div>
+            <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%;"></div></div>
+            <div class="kpi-sub">${fmtMoney(g.savedMxn)} / ${fmtMoney(g.targetMxn)} (${pct}%)</div>
+            <button class="btn btn-green" style="margin-top:8px;" onclick="addGoalDeposit('${g.id}')">+ Abonar $1,500 MXN</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function addPatient(e) {
+      e.preventDefault();
+      const pts = load(KEYS.patients, []);
+      pts.unshift({
+        id: "p" + Date.now(),
+        name: document.getElementById("ptName").value.trim(),
+        phone: document.getElementById("ptPhone").value.trim(),
+        treatment: document.getElementById("ptTreatment").value,
+        eva: Number(document.getElementById("ptEva").value) || 0,
+        history: "", meds: "", surgeries: "", allergies: "", redFlags: "",
+        notes: []
+      });
+      save(KEYS.patients, pts);
+      e.target.reset();
+      renderPatients();
     }
 
     function renderPatients() {
-      const list = document.getElementById("patientsList");
-      list.innerHTML = state.patients.map(p => `
-        <div class="card">
-          <div class="row">
-            <strong>${p.name} <span class="badge">${p.code}</span></strong>
-            <span class="badge">Neto $${netIncome(p)} MXN</span>
+      const pts = load(KEYS.patients, []);
+      document.getElementById("patientsTableBody").innerHTML = pts.map(p => `
+        <tr>
+          <td><strong>${p.name}</strong><br><span class="kpi-sub">${p.phone}</span></td>
+          <td>${p.treatment}</td>
+          <td><span class="badge ${p.eva >= 7 ? "b-err" : p.eva >= 4 ? "b-warn" : "b-ok"}">EVA ${p.eva}/10</span></td>
+          <td class="kpi-sub">Ant: ${p.history || "—"} · Alergias: ${p.allergies || "—"}</td>
+          <td class="row-actions">
+            <button class="btn btn-ghost" onclick="openPatientModal('${p.id}')">Expediente</button>
+            <a class="btn btn-green" target="_blank" href="https://wa.me/${p.phone.replace(/\D/g,"")}?text=${encodeURIComponent(`Hola ${p.name}, te recordamos tu sesión de fisioterapia.`)}" style="text-decoration:none;">WhatsApp</a>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function openPatientModal(id) {
+      const pts = load(KEYS.patients, []);
+      const p = pts.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById("modalTitle").textContent = `Expediente — ${p.name}`;
+      document.getElementById("modalBody").innerHTML = `
+        <p><strong>Tratamiento:</strong> ${p.treatment} · <strong>EVA:</strong> ${p.eva}/10</p>
+        <p><strong>Antecedentes:</strong> ${p.history || "Sin registro"} | <strong>Medicamentos:</strong> ${p.meds || "Sin registro"}</p>
+        <p><strong>Cirugías:</strong> ${p.surgeries || "Sin registro"} | <strong>Alergias:</strong> ${p.allergies || "Sin registro"}</p>
+        <p><strong>Banderas rojas:</strong> ${p.redFlags || "Ninguna"}</p>
+        <h4>Notas de evolución</h4>
+        <ul>${(p.notes || []).map(n => `<li>${n}</li>`).join("") || "<li>Sin notas aún.</li>"}</ul>
+        <div class="row-actions">
+          <input id="newNoteInput" placeholder="Nueva nota SOAP / evolución..." style="flex:1;" />
+          <button class="btn btn-green" onclick="addPatientNote('${p.id}')">Agregar</button>
+        </div>
+      `;
+      openModal();
+    }
+
+    function addPatientNote(id) {
+      const val = document.getElementById("newNoteInput").value.trim();
+      if (!val) return;
+      const pts = load(KEYS.patients, []);
+      const p = pts.find(x => x.id === id);
+      if (!p) return;
+      p.notes = p.notes || [];
+      p.notes.push(`${todayStr()}: ${val}`);
+      save(KEYS.patients, pts);
+      openPatientModal(id);
+      renderPatients();
+    }
+
+    function saveAvailability() {
+      const cur = load(KEYS.avail, { start: 8, end: 20, step: 60, blocked: [] });
+      cur.start = Number(document.getElementById("availStart").value) || 8;
+      cur.end = Number(document.getElementById("availEnd").value) || 20;
+      cur.step = Number(document.getElementById("availStep").value) || 60;
+      save(KEYS.avail, cur);
+      renderSlots();
+    }
+
+    function renderSlots() {
+      const av = load(KEYS.avail, { start: 8, end: 20, step: 60, blocked: [] });
+      const date = document.getElementById("availDate").value || todayStr();
+      const appts = load(KEYS.appts, []).filter(a => a.date === date && a.status !== "Cancelada");
+      const slots = [];
+      for (let m = av.start * 60; m < av.end * 60; m += av.step) {
+        const hh = String(Math.floor(m / 60)).padStart(2, "0");
+        const mm = String(m % 60).padStart(2, "0");
+        const time = `${hh}:${mm}`;
+        const key = `${date}T${time}`;
+        const booked = appts.find(a => a.time === time);
+        const isBlocked = av.blocked.includes(key);
+        if (booked) {
+          slots.push(`<div class="slot slot-booked" onclick="editAppointment('${booked.id}')">${time}<br><small>${booked.patient}</small></div>`);
+        } else if (isBlocked) {
+          slots.push(`<div class="slot slot-blocked" onclick="toggleBlockSlot('${key}')">${time}<br><small>Bloqueado</small></div>`);
+        } else {
+          slots.push(`<div class="slot slot-free" onclick="pickSlotForNew('${date}','${time}')">${time}<br><small>Libre</small></div>`);
+        }
+      }
+      document.getElementById("slotsGrid").innerHTML = slots.join("");
+    }
+
+    function toggleBlockSlot(key) {
+      const av = load(KEYS.avail, { start: 8, end: 20, step: 60, blocked: [] });
+      av.blocked = av.blocked.includes(key) ? av.blocked.filter(x => x !== key) : [...av.blocked, key];
+      save(KEYS.avail, av);
+      renderSlots();
+    }
+
+    function pickSlotForNew(date, time) {
+      clearApptForm();
+      document.getElementById("apptDate").value = date;
+      document.getElementById("apptTime").value = time;
+    }
+
+    function saveAppointment(e) {
+      e.preventDefault();
+      const id = document.getElementById("apptEditId").value;
+      const appts = load(KEYS.appts, []);
+      const record = {
+        id: id || "a" + Date.now(),
+        patient: document.getElementById("apptPatient").value.trim(),
+        date: document.getElementById("apptDate").value,
+        time: document.getElementById("apptTime").value,
+        status: document.getElementById("apptStatus").value,
+        notes: document.getElementById("apptNotes").value.trim()
+      };
+      if (id) {
+        const idx = appts.findIndex(a => a.id === id);
+        if (idx >= 0) appts[idx] = record;
+      } else {
+        appts.push(record);
+      }
+      save(KEYS.appts, appts);
+      clearApptForm();
+      renderAppointments();
+      renderSlots();
+      renderDashboard();
+    }
+
+    function editAppointment(id) {
+      const a = load(KEYS.appts, []).find(x => x.id === id);
+      if (!a) return;
+      document.getElementById("apptEditId").value = a.id;
+      document.getElementById("apptPatient").value = a.patient;
+      document.getElementById("apptDate").value = a.date;
+      document.getElementById("apptTime").value = a.time;
+      document.getElementById("apptStatus").value = a.status;
+      document.getElementById("apptNotes").value = a.notes || "";
+    }
+
+    function clearApptForm() {
+      document.getElementById("apptEditId").value = "";
+      document.getElementById("apptPatient").value = "";
+      document.getElementById("apptDate").value = document.getElementById("availDate").value || todayStr();
+      document.getElementById("apptTime").value = "10:00";
+      document.getElementById("apptStatus").value = "Confirmada";
+      document.getElementById("apptNotes").value = "";
+    }
+
+    function deleteAppointment(id) {
+      save(KEYS.appts, load(KEYS.appts, []).filter(a => a.id !== id));
+      renderAppointments();
+      renderSlots();
+    }
+
+    function renderAppointments() {
+      const appts = load(KEYS.appts, []).sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
+      document.getElementById("apptTableBody").innerHTML = appts.map(a => `
+        <tr>
+          <td><strong>${a.date}</strong> ${a.time}</td>
+          <td>${a.patient}</td>
+          <td>${a.notes || "-"}</td>
+          <td><span class="badge b-info">${a.status}</span></td>
+          <td class="row-actions">
+            <button class="btn btn-ghost" onclick="editAppointment('${a.id}')">Mover</button>
+            <button class="btn btn-danger" onclick="deleteAppointment('${a.id}')">Borrar</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function updateEvaBadge() {
+      const v = Number(document.getElementById("intakeEva").value);
+      const badge = document.getElementById("intakeEvaBadge");
+      badge.textContent = `${v}/10`;
+      badge.style.background = v >= 7 ? "#cf3d4a" : v >= 4 ? "#e08a1e" : "#53a916";
+    }
+
+    function buildIntakeSummary() {
+      const name = document.getElementById("intakeName").value.trim();
+      const phone = document.getElementById("intakePhone").value.trim();
+      const date = document.getElementById("intakeDate").value;
+      const time = document.getElementById("intakeTime").value;
+      const zone = document.getElementById("intakeZone").value.trim();
+      const eva = document.getElementById("intakeEva").value;
+      const prob = document.getElementById("intakeProblem").value.trim();
+      const hist = document.getElementById("intakeHistory").value.trim();
+      const meds = document.getElementById("intakeMeds").value.trim();
+      const surg = document.getElementById("intakeSurgeries").value.trim();
+      const allerg = document.getElementById("intakeAllergies").value.trim();
+      const flags = document.getElementById("intakeRedFlags").value.trim();
+      return {
+        name, phone, date, time, zone, eva,
+        text: `Solicitud de cita FisioConta Pro\nPaciente: ${name} (${phone})\nCita: ${date} ${time}\nZona: ${zone} · EVA: ${eva}/10\nMotivo: ${prob}\nAntecedentes: ${hist || "N/A"} | Meds: ${meds || "N/A"} | Cirugías: ${surg || "N/A"} | Alergias: ${allerg || "N/A"}\nBanderas rojas: ${flags || "Ninguna"}`
+      };
+    }
+
+    function submitPatientIntake(e) {
+      e.preventDefault();
+      const d = buildIntakeSummary();
+      const appts = load(KEYS.appts, []);
+      appts.push({
+        id: "a" + Date.now(),
+        patient: d.name,
+        date: d.date,
+        time: d.time,
+        status: "Pendiente",
+        notes: `${d.zone} (EVA ${d.eva}/10)`
+      });
+      save(KEYS.appts, appts);
+
+      const pts = load(KEYS.patients, []);
+      const existing = pts.find(p => p.name.toLowerCase() === d.name.toLowerCase());
+      if (existing) {
+        existing.eva = Number(d.eva);
+        existing.phone = d.phone;
+        existing.history = document.getElementById("intakeHistory").value.trim();
+        existing.meds = document.getElementById("intakeMeds").value.trim();
+        existing.surgeries = document.getElementById("intakeSurgeries").value.trim();
+        existing.allergies = document.getElementById("intakeAllergies").value.trim();
+        existing.redFlags = document.getElementById("intakeRedFlags").value.trim();
+        existing.notes = [...(existing.notes || []), `${todayStr()}: Cuestionario EVA ${d.eva}/10 — ${document.getElementById("intakeProblem").value.trim()}`];
+      } else {
+        pts.unshift({
+          id: "p" + Date.now(),
+          name: d.name,
+          phone: d.phone,
+          treatment: "Fisioterapia general",
+          eva: Number(d.eva),
+          history: document.getElementById("intakeHistory").value.trim(),
+          meds: document.getElementById("intakeMeds").value.trim(),
+          surgeries: document.getElementById("intakeSurgeries").value.trim(),
+          allergies: document.getElementById("intakeAllergies").value.trim(),
+          redFlags: document.getElementById("intakeRedFlags").value.trim(),
+          notes: [`${todayStr()}: Ingreso EVA ${d.eva}/10 — ${document.getElementById("intakeProblem").value.trim()}`]
+        });
+      }
+      save(KEYS.patients, pts);
+
+      const box = document.getElementById("intakeSummary");
+      box.style.display = "block";
+      box.textContent = d.text;
+      renderPatients();
+      renderAppointments();
+      renderSlots();
+      renderDashboard();
+    }
+
+    function copyIntakeWhatsapp() {
+      const d = buildIntakeSummary();
+      const box = document.getElementById("intakeSummary");
+      box.style.display = "block";
+      box.textContent = d.text;
+      if (navigator.clipboard) navigator.clipboard.writeText(d.text).catch(() => {});
+      const cleanPhone = d.phone.replace(/\D/g, "");
+      window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(d.text)}`, "_blank");
+    }
+
+    function renderExercises() {
+      const q = (document.getElementById("exSearch").value || "").toLowerCase();
+      const cat = document.getElementById("exCategory").value;
+      const list = load(KEYS.exercises, []).filter(ex => {
+        if (cat !== "Todas" && ex.category !== cat) return false;
+        return !q || `${ex.name} ${ex.category} ${ex.steps}`.toLowerCase().includes(q);
+      });
+      document.getElementById("exercisesGrid").innerHTML = list.map(ex => `
+        <div class="card exercise-card">
+          <div>
+            <img class="exercise-img" src="${ex.image || ""}" alt="${ex.name}" onerror="this.style.background='#cbe7f7'" />
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+              <strong>${ex.name}</strong>
+              <span class="badge b-info">${ex.category}</span>
+            </div>
+            <div class="kpi-sub">${ex.dosage} · ${ex.level} ${ex.video ? "· Video" : ""}</div>
+            <p class="kpi-sub" style="margin:6px 0 0;">${ex.steps}</p>
           </div>
-          <div class="muted">${p.diagnosis} · ${p.address}</div>
-          <div class="muted">Tarifa $${p.rate} · ${p.km} km · Sesiones: ${p.sessions}</div>
-          <div class="row">
-            <button onclick="editPatient('${p.id}')">Editar</button>
-            <button class="danger" onclick="deletePatient('${p.id}')">Borrar</button>
+          <div class="row-actions">
+            <button class="btn" onclick="openExercisePx('${ex.id}')">Modo Px</button>
+            <button class="btn btn-danger" onclick="deleteExercise('${ex.id}')">Borrar</button>
           </div>
         </div>
       `).join("");
     }
 
-    function renderSelects() {
-      const opts = state.patients.map(p => `<option value="${p.id}">${p.name} (${p.code})</option>`).join("");
-      document.getElementById("soapPatientSelect").innerHTML = opts;
-      document.getElementById("routinePatientSelect").innerHTML = opts;
+    function toEmbedVideo(url) {
+      if (!url) return "";
+      const yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]+)/);
+      if (yt) return `<iframe width="100%" height="260" src="https://www.youtube.com/embed/${yt[1]}" frameborder="0" allowfullscreen style="border-radius:8px;"></iframe>`;
+      if (url.endsWith(".mp4")) return `<video controls src="${url}" style="width:100%;max-height:260px;border-radius:8px;"></video>`;
+      return "";
     }
 
-    function renderSoap() {
-      const list = document.getElementById("soapList");
-      list.innerHTML = state.soaps.map(s => {
-        const p = state.patients.find(x => x.id === s.patientId);
-        return `
-          <div class="card">
-            <div class="row"><strong>${p ? p.name : "Paciente"}</strong><span class="muted">${s.date}</span></div>
-            <div><b>S:</b> ${s.s}</div>
-            <div><b>O:</b> ${s.o}</div>
-            <div><b>A:</b> ${s.a}</div>
-            <div><b>P:</b> ${s.p}</div>
-          </div>
-        `;
-      }).join("") || `<div class="card muted">Sin notas SOAP registradas.</div>`;
-    }
-
-    function renderRoutines() {
-      const pid = document.getElementById("routinePatientSelect").value || state.patients[0]?.id;
-      const items = state.routines[pid] || [];
-      document.getElementById("routineList").innerHTML = items.map(e => `
-        <div class="card">
-          <div class="row"><strong>${e.name}</strong><span class="badge">${e.dose || ""}</span></div>
-          <div class="muted">${e.note || ""}</div>
-          ${renderMedia(e.media)}
-          <div class="row">
-            <span class="muted">${e.done ? "Completado por paciente" : "Pendiente"}</span>
-            <button class="danger" onclick="deleteExercise('${pid}','${e.id}')">Quitar</button>
-          </div>
-        </div>
-      `).join("") || `<div class="card muted">Sin ejercicios asignados.</div>`;
-    }
-
-    function renderPortal() {
-      const code = (document.getElementById("portalCodeInput").value || state.portalCode || "").trim().toUpperCase();
-      state.portalCode = code;
-      saveState();
-      const p = state.patients.find(x => x.code.toUpperCase() === code);
-      const box = document.getElementById("portalContent");
-      if (!p) {
-        box.innerHTML = `<div class="muted">No se encontró paciente con código ${code}.</div>`;
-        return;
-      }
-      const items = state.routines[p.id] || [];
-      box.innerHTML = `
-        <div><strong>${p.name}</strong> · <span class="badge">${p.code}</span> · ${p.diagnosis}</div>
-        ${items.map(e => `
-          <div class="card">
-            <div class="row">
-              <label><input type="checkbox" ${e.done ? "checked" : ""} onchange="toggleDone('${p.id}','${e.id}',this.checked)" /> <b>${e.name}</b></label>
-              <span class="badge">${e.dose || ""}</span>
-            </div>
-            <div class="muted">${e.note || ""}</div>
-            ${renderMedia(e.media)}
-          </div>
-        `).join("") || `<div class="muted">Sin rutina activa.</div>`}
+    function openExercisePx(id) {
+      const ex = load(KEYS.exercises, []).find(x => x.id === id);
+      if (!ex) return;
+      document.getElementById("modalTitle").textContent = `Modo Paciente — ${ex.name}`;
+      const mediaHtml = ex.video ? toEmbedVideo(ex.video) : `<img src="${ex.image}" alt="${ex.name}" style="width:100%;max-height:260px;object-fit:cover;border-radius:8px;" />`;
+      const waText = `Ejercicio: ${ex.name} (${ex.dosage})\nInstrucciones: ${ex.steps}${ex.video ? `\nVideo: ${ex.video}` : ""}`;
+      document.getElementById("modalBody").innerHTML = `
+        ${mediaHtml}
+        <p><strong>Zona:</strong> ${ex.category} · <strong>Dosificación:</strong> ${ex.dosage}</p>
+        <p><strong>Instrucciones:</strong> ${ex.steps}</p>
+        <p><strong>Precauciones:</strong> ${ex.precautions || "Seguir indicación del fisioterapeuta."}</p>
+        <a class="btn btn-green" target="_blank" href="https://wa.me/?text=${encodeURIComponent(waText)}" style="text-decoration:none;">Enviar por WhatsApp</a>
       `;
+      openModal();
+    }
+
+    function openAddExerciseModal() {
+      document.getElementById("modalTitle").textContent = "Agregar Ejercicio a la Biblioteca";
+      document.getElementById("modalBody").innerHTML = `
+        <form onsubmit="saveExercise(event)" class="form-grid">
+          <div class="field"><label>Nombre</label><input id="exName" required /></div>
+          <div class="field"><label>Zona</label><select id="exCat"><option>Rodilla</option><option>Lumbar</option><option>Hombro</option><option>Cervical</option><option>Tobillo</option><option>Cardiorrespiratoria</option></select></div>
+          <div class="field"><label>Dosificación</label><input id="exDose" value="3 series x 12 reps" required /></div>
+          <div class="field"><label>Nivel</label><input id="exLvl" value="Básico" /></div>
+          <div class="field" style="grid-column:1/-1;"><label>URL Foto</label><input id="exImg" placeholder="https://..." /></div>
+          <div class="field" style="grid-column:1/-1;"><label>URL Video (YouTube o .mp4)</label><input id="exVid" placeholder="https://..." /></div>
+          <div class="field" style="grid-column:1/-1;"><label>Instrucciones</label><textarea id="exSteps" rows="2" required></textarea></div>
+          <div class="field" style="grid-column:1/-1;"><label>Precauciones</label><input id="exPrec" /></div>
+          <div style="grid-column:1/-1;"><button class="btn btn-green" type="submit">Guardar ejercicio</button></div>
+        </form>
+      `;
+      openModal();
+    }
+
+    function saveExercise(e) {
+      e.preventDefault();
+      const list = load(KEYS.exercises, []);
+      list.unshift({
+        id: "ex" + Date.now(),
+        name: document.getElementById("exName").value.trim(),
+        category: document.getElementById("exCat").value,
+        dosage: document.getElementById("exDose").value.trim(),
+        level: document.getElementById("exLvl").value.trim() || "Básico",
+        image: document.getElementById("exImg").value.trim(),
+        video: document.getElementById("exVid").value.trim(),
+        steps: document.getElementById("exSteps").value.trim(),
+        precautions: document.getElementById("exPrec").value.trim()
+      });
+      save(KEYS.exercises, list);
+      closeModal();
+      renderExercises();
+    }
+
+    function deleteExercise(id) {
+      save(KEYS.exercises, load(KEYS.exercises, []).filter(x => x.id !== id));
+      renderExercises();
+    }
+
+    function renderBilling() {
+      const incomes = load(KEYS.tx, []).filter(t => t.type === "income");
+      document.getElementById("billingTableBody").innerHTML = incomes.map((t, i) => `
+        <tr>
+          <td>FC-${String(i + 1).padStart(4, "0")}</td>
+          <td>${t.date}</td>
+          <td>${t.category} ${t.note ? `(${t.note})` : ""}</td>
+          <td>${fmtMoney(t.amountMxn)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function appendAi(who, text) {
+      const box = document.getElementById("aiChatBox");
+      box.innerHTML += `<div class="msg"><div class="msg-who">${who} dice:</div><div class="msg-body">${text}</div></div>`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function sendAiMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById("aiInput");
+      const q = input.value.trim();
+      if (!q) return;
+      appendAi("Tú", q);
+      input.value = "";
+
+      const tx = load(KEYS.tx, []);
+      const appts = load(KEYS.appts, []);
+      const pts = load(KEYS.patients, []);
+      const inc = tx.filter(t => t.type === "income").reduce((s, t) => s + t.amountMxn, 0);
+      const exp = tx.filter(t => t.type === "expense").reduce((s, t) => s + t.amountMxn, 0);
+      const todayCount = appts.filter(a => a.date === todayStr()).length;
+      const highEva = pts.filter(p => p.eva >= 7).map(p => `${p.name} (${p.eva}/10)`);
+
+      let reply = `Resumen actual:\n• Ingresos: ${fmtMoney(inc)}\n• Egresos: ${fmtMoney(exp)}\n• Balance: ${fmtMoney(inc - exp)}\n• Citas hoy: ${todayCount}`;
+      if (highEva.length) reply += `\n• Dolor alto (EVA >= 7): ${highEva.join(", ")}`;
+      appendAi("Asistente IA", reply);
+    }
+
+    function exportCsv() {
+      const tx = load(KEYS.tx, []);
+      const lines = ["fecha,tipo,categoria,nota,monto_mxn", ...tx.map(t => `${t.date},${t.type},"${t.category}","${t.note || ""}",${t.amountMxn}`)];
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `fisioconta-pro-${todayStr()}.csv`;
+      a.click();
+    }
+
+    function resetDemoData() {
+      Object.values(KEYS).forEach(k => localStorage.removeItem(k));
+      seedIfEmpty();
+      initControls();
+      renderAll();
+    }
+
+    function openModal() { document.getElementById("modalBackdrop").classList.add("open"); }
+    function closeModal() { document.getElementById("modalBackdrop").classList.remove("open"); }
+
+    function initControls() {
+      const t = todayStr();
+      document.getElementById("txDate").value = t;
+      document.getElementById("availDate").value = t;
+      document.getElementById("apptDate").value = t;
+      document.getElementById("intakeDate").value = t;
+      document.getElementById("fxRate").value = load(KEYS.fx, 18.5);
+      const av = load(KEYS.avail, { start: 8, end: 20, step: 60, blocked: [] });
+      document.getElementById("availStart").value = av.start;
+      document.getElementById("availEnd").value = av.end;
+      document.getElementById("availStep").value = av.step;
+      updateEvaBadge();
     }
 
     function renderAll() {
-      applyBranding();
-      document.getElementById("costPerKm").value = state.costPerKm;
-      document.getElementById("portalCodeInput").value = state.portalCode;
-      renderSelects();
-      renderRoute();
+      renderDashboard();
+      renderAccounting();
+      renderGoals();
       renderPatients();
-      renderSoap();
-      renderRoutines();
-      renderPortal();
+      renderAppointments();
+      renderSlots();
+      renderExercises();
+      renderBilling();
     }
 
-    window.updateStatus = (id, status) => {
-      const p = state.patients.find(x => x.id === id);
-      if (p) { p.status = status; saveState(); renderRoute(); }
-    };
-    window.openPatientSoap = (id) => {
-      setTab("soap");
-      document.getElementById("soapPatientSelect").value = id;
-    };
-    window.editPatient = (id) => {
-      const p = state.patients.find(x => x.id === id);
-      if (!p) return;
-      state.editingPatientId = id;
-      pName.value = p.name; pAddress.value = p.address; pDiagnosis.value = p.diagnosis;
-      pKm.value = p.km; pRate.value = p.rate; pSessions.value = p.sessions;
-      patientFormTitle.textContent = `Editar ${p.code}`;
-      savePatientBtn.textContent = "Guardar cambios";
-      cancelEditBtn.hidden = false;
-    };
-    window.deletePatient = (id) => {
-      const p = state.patients.find(x => x.id === id);
-      if (!p || !confirm(`¿Borrar a ${p.name} (${p.code})?`)) return;
-      state.patients = state.patients.filter(x => x.id !== id);
-      delete state.routines[id];
-      if (state.editingPatientId === id) cancelEditBtn.click();
-      saveState(); renderAll();
-    };
-    window.deleteExercise = (pid, eid) => {
-      state.routines[pid] = (state.routines[pid] || []).filter(x => x.id !== eid);
-      saveState(); renderRoutines();
-    };
-    window.toggleDone = (pid, eid, done) => {
-      const e = (state.routines[pid] || []).find(x => x.id === eid);
-      if (e) { e.done = done; saveState(); }
-    };
-
-    savePatientBtn.onclick = () => {
-      const name = pName.value.trim();
-      if (!name) return;
-      if (state.editingPatientId) {
-        const p = state.patients.find(x => x.id === state.editingPatientId);
-        if (p) {
-          p.name = name; p.address = pAddress.value.trim(); p.diagnosis = pDiagnosis.value.trim();
-          p.km = Number(pKm.value || 0); p.rate = Number(pRate.value || 0); p.sessions = Number(pSessions.value || 0);
-        }
-        cancelEditBtn.click();
-      } else {
-        const id = "p" + Date.now();
-        const code = "FIS-" + Math.floor(400 + Math.random() * 599);
-        state.patients.push({
-          id, code, name,
-          address: pAddress.value.trim() || "Torreón, Coahuila",
-          diagnosis: pDiagnosis.value.trim() || "Valoración inicial",
-          km: Number(pKm.value || 5), rate: Number(pRate.value || 650),
-          sessions: Number(pSessions.value || 0), status: "Pendiente", time: "Por asignar", modality: "Domicilio"
-        });
-        state.routines[id] = [];
-        pName.value = pAddress.value = pDiagnosis.value = pKm.value = pRate.value = pSessions.value = "";
-      }
-      saveState(); renderAll();
-    };
-
-    cancelEditBtn.onclick = () => {
-      state.editingPatientId = null;
-      patientFormTitle.textContent = "Nuevo paciente";
-      savePatientBtn.textContent = "Agregar paciente";
-      cancelEditBtn.hidden = true;
-      pName.value = pAddress.value = pDiagnosis.value = pKm.value = pRate.value = pSessions.value = "";
-    };
-
-    saveSoapBtn.onclick = () => {
-      const patientId = soapPatientSelect.value;
-      if (!patientId) return;
-      state.soaps.unshift({
-        id: "s" + Date.now(), patientId, date: new Date().toLocaleString("es-MX"),
-        s: soapS.value.trim(), o: soapO.value.trim(), a: soapA.value.trim(), p: soapP.value.trim()
-      });
-      soapS.value = soapO.value = soapA.value = soapP.value = "";
-      saveState(); renderSoap();
-    };
-
-    addExerciseBtn.onclick = async () => {
-      const pid = routinePatientSelect.value;
-      const name = exName.value.trim();
-      if (!pid || !name) return;
-      let media = exMediaUrl.value.trim();
-      const file = exMediaFile.files[0];
-      if (file) {
-        media = await new Promise(res => {
-          const r = new FileReader();
-          r.onload = () => res(r.result);
-          r.readAsDataURL(file);
-        });
-      }
-      state.routines[pid] = state.routines[pid] || [];
-      state.routines[pid].push({ id: "e" + Date.now(), name, dose: exDose.value.trim(), note: exNote.value.trim(), media, done: false });
-      exName.value = exDose.value = exNote.value = exMediaUrl.value = "";
-      exMediaFile.value = "";
-      saveState(); renderRoutines();
-    };
-
-    routinePatientSelect.onchange = renderRoutines;
-    costPerKm.onchange = () => { state.costPerKm = Number(costPerKm.value || 0); saveState(); renderRoute(); renderPatients(); };
-    portalLoadBtn.onclick = renderPortal;
-
-    openBrandBtn.onclick = () => {
-      brandTitleInput.value = state.branding.title;
-      brandSubtitleInput.value = state.branding.subtitle;
-      accentInput.value = state.branding.accent;
-      accent2Input.value = state.branding.accent2;
-      brandModal.classList.add("open");
-    };
-    closeBrandBtn.onclick = () => brandModal.classList.remove("open");
-    saveBrandBtn.onclick = async () => {
-      state.branding.title = brandTitleInput.value.trim() || "Mediical-Hope";
-      state.branding.subtitle = brandSubtitleInput.value.trim();
-      state.branding.accent = accentInput.value;
-      state.branding.accent2 = accent2Input.value;
-      const file = brandLogoFile.files[0];
-      if (file) {
-        state.branding.logoDataUrl = await new Promise(res => {
-          const r = new FileReader();
-          r.onload = () => res(r.result);
-          r.readAsDataURL(file);
-        });
-      }
-      brandModal.classList.remove("open");
-      saveState(); renderAll();
-    };
-
-    exportJsonBtn.onclick = () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "mediical-hope-respaldo.json";
-      a.click();
-    };
-    importJsonBtn.onclick = () => importFileInput.click();
-    importFileInput.onchange = async () => {
-      const f = importFileInput.files[0];
-      if (!f) return;
-      state = { ...structuredClone(SAMPLE), ...JSON.parse(await f.text()) };
-      saveState(); renderAll();
-    };
-    resetSampleBtn.onclick = () => {
-      if (!confirm("¿Restaurar datos de ejemplo?")) return;
-      state = structuredClone(SAMPLE);
-      saveState(); renderAll();
-    };
-
-    document.querySelectorAll("#tabs button[data-tab]").forEach(btn => {
-      btn.onclick = () => setTab(btn.dataset.tab);
-    });
-
-    setTab(state.activeTab || "route");
+    seedIfEmpty();
+    initControls();
+    appendAi("Asistente IA", "¡Hola! Ya estoy en línea. Pregúntame por tu balance, ingresos, citas de hoy o pacientes con EVA alta.");
+    renderAll();
   </script>
 </body>
 </html>
